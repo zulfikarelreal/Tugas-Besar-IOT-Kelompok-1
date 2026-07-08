@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Room Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f5;
+    --panel:#ffffff;
+    --panel-2:#f4f6f9;
+    --line:#e3e7ee;
+    --text:#1c2430;
+    --muted:#727d8c;
+    --amber:#c9820f;
+    --cyan:#158ba3;
+    --green:#2f9959;
+    --red:#c2503f;
+    --track:#e7eaf0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% -10%, #ffffff 0%, transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Space Grotesk', sans-serif;
+    min-height:100vh;
+    padding:28px 20px 40px;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+
+  /* ---------- Header tugas kampus ---------- */
+  .academic-banner{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-left:3px solid var(--cyan);
+    border-radius:10px;
+    padding:14px 18px;
+    margin-bottom:22px;
+    box-shadow:0 1px 2px rgba(28,36,48,.04);
+  }
+  .academic-banner .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--cyan);
+    margin:0 0 8px;
+  }
+  .academic-banner h2{
+    margin:0 0 10px;
+    font-size:16px;
+    font-weight:600;
+  }
+  .team-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 22px;
+    margin:0;
+    padding:0;
+    list-style:none;
+  }
+  .team-list li{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--muted);
+    display:flex;
+    gap:6px;
+  }
+  .team-list li b{color:var(--text);font-weight:500;}
+  .team-list li span.nim{color:var(--amber);}
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:14px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:18px;
+    margin-bottom:26px;
+  }
+  .title-eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    color:var(--muted);
+    text-transform:uppercase;
+    margin:0 0 6px;
+  }
+  h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em;color:var(--text);}
+  .status{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none;}
+  .dot.live{background:var(--green);box-shadow:0 0 6px rgba(47,153,89,.5);}
+  .dot.err{background:var(--red);box-shadow:0 0 6px rgba(194,80,63,.5);}
+
+  .gauges{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:16px;
+    margin-bottom:22px;
+  }
+  @media (max-width:700px){ .gauges{grid-template-columns:1fr;} }
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px;
+    box-shadow:0 1px 2px rgba(28,36,48,.04);
+  }
+
+  .gauge-card{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .card-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 14px;
+    align-self:flex-start;
+  }
+  .gauge-svg{
+    display:block;
+    width:160px;
+    max-width:100%;
+    height:auto;
+    margin:0 auto;
+  }
+  .gauge-readout{
+    display:flex;
+    align-items:baseline;
+    justify-content:center;
+    gap:6px;
+    margin-top:12px;
+  }
+  .gauge-value{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:30px;
+    font-weight:600;
+    line-height:1;
+    color:var(--text);
+  }
+  .gauge-unit{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--muted);
+    font-weight:500;
+  }
+
+  .controls{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  @media (max-width:560px){ .controls{grid-template-columns:1fr;} }
+
+  .control-card{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .control-info .card-label{margin-bottom:4px;}
+  .control-info .sub{font-size:12px;color:var(--muted);}
+
+  .switch{
+    position:relative;
+    width:56px;
+    height:30px;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:999px;
+    cursor:pointer;
+    flex:none;
+  }
+  .switch .knob{
+    position:absolute;
+    top:3px;left:3px;
+    width:22px;height:22px;
+    border-radius:50%;
+    background:#c3cad4;
+    transition:transform .18s ease, background .18s ease;
+  }
+  .switch.on{border-color:var(--amber);}
+  .switch.on.fan{border-color:var(--cyan);}
+  .switch.on .knob{transform:translateX(26px);background:var(--amber);}
+  .switch.on.fan .knob{background:var(--cyan);}
+
+  footer{
+    margin-top:30px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    text-align:center;
+  }
+
+  .history-card{margin-bottom:22px;}
+  .history-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .legend{display:flex;gap:16px;flex-wrap:wrap;}
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .legend-dot{width:9px;height:9px;border-radius:50%;flex:none;}
+  .history-svg{display:block;width:100%;height:auto;}
+  .history-empty{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--muted);
+    text-align:center;
+    padding:30px 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Banner Tugas Besar ===== -->
+  <div class="academic-banner">
+    <p class="tag">Tugas Besar · IoT · Kelas Sore E · Informatika</p>
+    <h2>Kelompok 1 — Smart Room Monitor (ESP32 + Wokwi + Blynk Cloud)</h2>
+    <ul class="team-list">
+      <li><b>Sisca Maudy Septiani</b> <span class="nim">13182420057</span></li>
+      <li><b>Muhammad Agung Zulfikar</b> <span class="nim">13182420060</span></li>
+      <li><b>Dewi Fatimatuzzahro’ Hafidz</b> <span class="nim">13182420180</span></li>
+    </ul>
+  </div>
+
+  <header>
+    <div>
+      <p class="title-eyebrow">ESP32 · Wokwi · Blynk Cloud</p>
+      <h1>Smart Room Monitor</h1>
+    </div>
+    <div class="status">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Menghubungkan...</span>
+    </div>
+  </header>
+
+  <section class="gauges">
+    <div class="card gauge-card">
+      <p class="card-label">Suhu</p>
+      <svg class="gauge-svg" id="gaugeTemp" viewBox="0 0 180 100"></svg>
+      <div class="gauge-readout">
+        <span class="gauge-value" id="valTemp">--</span>
+        <span class="gauge-unit">°C</span>
+      </div>
+    </div>
+    <div class="card gauge-card">
+      <p class="card-label">Kelembapan</p>
+      <svg class="gauge-svg" id="gaugeHum" viewBox="0 0 180 100"></svg>
+      <div class="gauge-readout">
+        <span class="gauge-value" id="valHum">--</span>
+        <span class="gauge-unit">%</span>
+      </div>
+    </div>
+    <div class="card gauge-card">
+      <p class="card-label">Cahaya</p>
+      <svg class="gauge-svg" id="gaugeLight" viewBox="0 0 180 100"></svg>
+      <div class="gauge-readout">
+        <span class="gauge-value" id="valLight">--</span>
+        <span class="gauge-unit">%</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card history-card">
+    <div class="history-head">
+      <p class="card-label" style="margin:0;">Riwayat Perubahan</p>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#c9820f;"></span>Suhu</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#158ba3;"></span>Kelembapan</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#2f9959;"></span>Cahaya</span>
+      </div>
+    </div>
+    <svg class="history-svg" id="historyChart" viewBox="0 0 880 200"></svg>
+    <p class="history-empty" id="historyEmpty">Belum ada data. Menunggu koneksi pertama ke Blynk Cloud...</p>
+  </section>
+
+  <section class="controls">
+    <div class="card control-card">
+      <div class="control-info">
+        <p class="card-label">Lampu</p>
+        <p class="sub" id="lampSub">status: -</p>
+      </div>
+      <div class="switch" id="lampSwitch"><div class="knob"></div></div>
+    </div>
+    <div class="card control-card">
+      <div class="control-info">
+        <p class="card-label">Kipas</p>
+        <p class="sub" id="fanSub">status: -</p>
+      </div>
+      <div class="switch fan" id="fanSwitch"><div class="knob"></div></div>
+    </div>
+  </section>
+
+  <footer>Data diperbarui otomatis tiap 3 detik dari Blynk Cloud · V0 suhu · V1 kelembapan · V2 cahaya · V3 lampu · V4 kipas</footer>
+</div>
+
+<script>
+  // Token Blynk sudah tertanam otomatis, tidak perlu input manual.
+  const TOKEN = "gO-HezUTlADRO4YMOfNWPBDergD_CuDY";
+
+  let lampState = 0, fanState = 0;
+  let pollTimer = null;
+
+  const MAX_POINTS = 25;
+  const history = { temp: [], hum: [], light: [] };
+
+  const el = id => document.getElementById(id);
+
+  function pushHistory(temp, hum, light){
+    if(!isNaN(temp)) history.temp.push(temp);
+    if(!isNaN(hum)) history.hum.push(hum);
+    if(!isNaN(light)) history.light.push(light);
+    [history.temp, history.hum, history.light].forEach(arr => {
+      if(arr.length > MAX_POINTS) arr.shift();
+    });
+    drawHistoryChart();
+  }
+
+  function drawHistoryChart(){
+    const svg = el('historyChart');
+    const empty = el('historyEmpty');
+    const n = Math.max(history.temp.length, history.hum.length, history.light.length);
+    if(n < 2){ svg.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+
+    const W = 880, H = 200, padL = 34, padR = 10, padT = 10, padB = 20;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+
+    // setiap metrik dinormalisasi ke skala 0-100% miliknya sendiri (suhu/50, kelembapan & cahaya /100)
+    const seriesDef = [
+      { data: history.temp,  max: 50,  color: '#c9820f' },
+      { data: history.hum,   max: 100, color: '#158ba3' },
+      { data: history.light, max: 100, color: '#2f9959' }
+    ];
+
+    let gridlines = '';
+    [0, 25, 50, 75, 100].forEach(p => {
+      const y = padT + plotH - (p/100)*plotH;
+      gridlines += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#e3e7ee" stroke-width="1"/>`;
+      gridlines += `<text x="4" y="${y+4}" fill="#727d8c" font-size="10" font-family="IBM Plex Mono, monospace">${p}%</text>`;
+    });
+
+    let paths = '';
+    seriesDef.forEach(s => {
+      if(s.data.length < 2) return;
+      const stepX = plotW / (MAX_POINTS - 1);
+      const offset = MAX_POINTS - s.data.length; // biar grafik rata kanan kalau data belum penuh
+      const points = s.data.map((v, i) => {
+        const x = padL + (offset + i) * stepX;
+        const pct = Math.max(0, Math.min(100, (v / s.max) * 100));
+        const y = padT + plotH - (pct/100) * plotH;
+        return `${x},${y}`;
+      }).join(' ');
+      paths += `<polyline points="${points}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    });
+
+    svg.innerHTML = gridlines + paths;
+  }
+
+  // Gauge: setengah lingkaran, digambar presisi di dalam viewBox agar tidak stretch/ada "shadow"
+  function drawGauge(svgId, percent, color){
+    const svg = el(svgId);
+    const cx = 90, cy = 84, r = 62, sw = 11;
+    const toRad = a => (a * Math.PI) / 180;
+    const point = (angleDeg) => {
+      const a = toRad(angleDeg);
+      return [ cx - r * Math.cos(a), cy - r * Math.sin(a) ];
+    };
+    const pct = Math.max(0, Math.min(100, percent));
+    const sweepAngle = 180 - (pct / 100) * 180;
+
+    const [x1,y1] = point(180);
+    const [x2,y2] = point(0);
+    const [xm,ym] = point(sweepAngle);
+
+    svg.innerHTML = `
+      <path d="M ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}"
+            fill="none" stroke="var(--track)" stroke-width="${sw}" stroke-linecap="butt"/>
+      <path d="M ${x1} ${y1} A ${r} ${r} 0 0 1 ${xm} ${ym}"
+            fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="butt"/>
+    `;
+  }
+
+  function setStatus(state){
+    const dot = el('statusDot'), text = el('statusText');
+    dot.className = 'dot' + (state === 'live' ? ' live' : state === 'err' ? ' err' : '');
+    text.textContent = state === 'live' ? 'Terhubung · live'
+                      : state === 'err' ? 'Gagal mengambil data'
+                      : 'Menghubungkan...';
+  }
+
+  async function fetchSensors(){
+    try{
+      const res = await fetch(`https://blynk.cloud/external/api/get?token=${TOKEN}&V0&V1&V2&V3&V4`);
+      if(!res.ok) throw new Error('bad response');
+      const data = await res.json();
+
+      const temp = parseFloat(data.V0);
+      const hum = parseFloat(data.V1);
+      const light = parseFloat(data.V2);
+      lampState = parseInt(data.V3) || 0;
+      fanState = parseInt(data.V4) || 0;
+
+      el('valTemp').textContent = isNaN(temp) ? '--' : temp.toFixed(1);
+      el('valHum').textContent = isNaN(hum) ? '--' : hum.toFixed(0);
+      el('valLight').textContent = isNaN(light) ? '--' : light.toFixed(0);
+
+      drawGauge('gaugeTemp', isNaN(temp) ? 0 : (temp/50)*100, '#c9820f');
+      drawGauge('gaugeHum', isNaN(hum) ? 0 : hum, '#158ba3');
+      drawGauge('gaugeLight', isNaN(light) ? 0 : light, '#2f9959');
+
+      pushHistory(temp, hum, light);
+
+      updateSwitchUI('lampSwitch', lampState, 'lampSub');
+      updateSwitchUI('fanSwitch', fanState, 'fanSub');
+
+      setStatus('live');
+    }catch(err){
+      setStatus('err');
+    }
+  }
+
+  function updateSwitchUI(switchId, state, subId){
+    el(switchId).classList.toggle('on', !!state);
+    el(subId).textContent = 'status: ' + (state ? 'ON' : 'OFF');
+  }
+
+  async function toggle(pin, current, switchId, subId){
+    const next = current ? 0 : 1;
+    try{
+      await fetch(`https://blynk.cloud/external/api/update?token=${TOKEN}&${pin}=${next}`);
+      if(pin === 'V3'){ lampState = next; updateSwitchUI(switchId, next, subId); }
+      if(pin === 'V4'){ fanState = next; updateSwitchUI(switchId, next, subId); }
+    }catch(err){
+      setStatus('err');
+    }
+  }
+
+  el('lampSwitch').addEventListener('click', () => toggle('V3', lampState, 'lampSwitch', 'lampSub'));
+  el('fanSwitch').addEventListener('click', () => toggle('V4', fanState, 'fanSwitch', 'fanSub'));
+
+  // gauge placeholders on first paint
+  drawGauge('gaugeTemp', 0, '#c9820f');
+  drawGauge('gaugeHum', 0, '#158ba3');
+  drawGauge('gaugeLight', 0, '#2f9959');
+
+  // auto-connect langsung saat halaman dibuka, tanpa perlu input token
+  fetchSensors();
+  pollTimer = setInterval(fetchSensors, 3000);
+</script>
+</body>
+</html>
